@@ -2,16 +2,15 @@ import os
 import sys
 
 import cv2
-import numpy as np
-import requests
 import torch
 import torchvision.transforms as T
-from PIL import ImageOps, Image
+from PIL import Image
 from irispb.fingerprint_embeddings.fingerprint_embeddings_req_res_pb2 import *
 from treeutil.logging.logger import TreeLogger
 
-from fingerprintembeddings.utils.minio_service import MinioFileManager, MinioStorageClient
 from fingerprintembeddings.utils.image_downloader import download_image
+from fingerprintembeddings.utils.minio_service import MinioFileManager, MinioStorageClient
+
 
 class FingerprintEmbeddingExtractor:
     def __init__(self, model_path, config_path):
