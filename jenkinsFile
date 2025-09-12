@@ -1,0 +1,38 @@
+pipeline {
+  agent any
+  stages {
+    stage('Start'){
+      steps{
+        script{
+          withCredentials([usernamePassword(credentialsId: 'local-registery', passwordVariable: 'Password', usernameVariable: 'User')]) {
+            sh "docker login -u ${env.User} -p ${env.Password} ${REGISTRY}"
+          }
+        }
+        echo "Pipeline Started"
+      }
+    }
+    stage('Docker Build') {
+      steps {
+        sh 'docker build  --build-arg  REGISTRY=${REGISTRY} --build-arg  IMAGE=${IMAGE} --build-arg  GIT_TOKEN=${GIT_TOKEN} -f Dockerfile -t ${REGISTRY}/${REPO_NAME}:${BRANCH_NAME}  .'
+      }
+    }
+    stage('Docker Push') {
+      steps {
+          sh 'docker push $REGISTRY/$REPO_NAME:$BRANCH_NAME'
+        }
+      }
+    stage('Clean docker image') {
+      steps {
+        sh 'docker rmi $REGISTRY/$REPO_NAME:$BRANCH_NAME'
+      }
+    }
+    stage('deployed to dev server ') {
+      steps{
+        sshagent(credentials:['ssh_cluster']){
+          sh 'ssh  -o StrictHostKeyChecking=no  $SSH_USER@$SSH_IP "$SSH_COMMAND"'
+        }
+      }
+    }
+  }
+
+}
