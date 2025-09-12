@@ -11,7 +11,7 @@ from irispb.fingerprint_embeddings.fingerprint_embeddings_req_res_pb2 import *
 from treeutil.logging.logger import TreeLogger
 
 from fingerprintembeddings.utils.minio_service import MinioFileManager, MinioStorageClient
-
+from fingerprintembeddings.utils.image_downloader import download_image
 
 class FingerprintEmbeddingExtractor:
     def __init__(self, model_path, config_path):
@@ -79,12 +79,9 @@ class FingerprintEmbeddingExtractor:
             embeddings:List of floats
         """
         # Read and enhance fingerprint image
-        response = requests.get(image_url, stream=True).raw
-        image = Image.open(response)
-        image = ImageOps.exif_transpose(image)
-        image = np.array(image)
+        image_path = download_image(image_url)
         # Convert to RGB PIL Image for model input
-        rgb = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
+        rgb = cv2.imread(image_path, cv2.COLOR_GRAY2RGB)
         img = Image.fromarray(rgb)
         # Apply transforms
         img_tensor = self.transform(img).unsqueeze(0).to(torch.device('cpu'))
